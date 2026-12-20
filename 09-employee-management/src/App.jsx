@@ -1,60 +1,88 @@
 import React, { useEffect, useState } from 'react';
-const API = '/api/employees';
+import axios from 'axios';
+
+const API = 'http://localhost:5000/employees';
+const emptyForm = { firstName: '', lastName: '', email: '' };
 
 export default function App() {
-  const [items, setItems] = useState([]);
-  const [name, setName] = useState('');
-  const [detail, setDetail] = useState('');
+  const [employees, setEmployees] = useState([]);
+  const [form, setForm] = useState(emptyForm);
   const [editId, setEditId] = useState(null);
   const [message, setMessage] = useState('');
 
-  async function request(url, options) {
-    const res = await fetch(url, options);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Request failed');
-    return data;
+  // READ
+  async function loadEmployees() {
+    try {
+      const response = await axios.get(API);
+      setEmployees(response.data);
+    } catch {
+      setMessage('Cannot connect to the employee API.');
+    }
   }
-  async function load() {
-    try { setItems(await request(API)); }
-    catch (error) { setMessage('Cannot load data: ' + error.message); }
-  }
-  useEffect(() => { load(); }, []);
+  useEffect(() => { loadEmployees(); }, []);
 
-  function reset() { setName(''); setDetail(''); setEditId(null); }
-  async function save(event) {
+  function handleChange(event) {
+    setForm({ ...form, [event.target.name]: event.target.value });
+  }
+  function resetForm() {
+    setForm(emptyForm);
+    setEditId(null);
+  }
+
+  // CREATE or UPDATE
+  async function handleSubmit(event) {
     event.preventDefault();
-    const item = { name, department: detail };
+    if (!form.firstName.trim() || !form.lastName.trim()) {
+      setMessage('Enter a first and last name.');
+      return;
+    }
     try {
-      await request(editId === null ? API : API + '/' + editId, {
-        method: editId === null ? 'POST' : 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(item)
-      });
-      setMessage(editId === null ? 'Employee added' : 'Employee updated');
-      reset(); await load();
-    } catch (error) { setMessage(error.message); }
+      if (editId === null) {
+        await axios.post(API, form);
+        setMessage('Employee added');
+      } else {
+        await axios.put(API + '/' + editId, form);
+        setMessage('Employee updated');
+      }
+      resetForm();
+      await loadEmployees();
+    } catch {
+      setMessage('Could not save employee.');
+    }
   }
-  function edit(item) {
-    setEditId(item.id); setName(item.name); setDetail(String(item.department));
+
+  function editEmployee(employee) {
+    setEditId(employee.id);
+    setForm({ firstName: employee.firstName, lastName: employee.lastName, email: employee.email });
   }
-  async function remove(id) {
+
+  // DELETE
+  async function deleteEmployee(id) {
     try {
-      await request(API + '/' + id, { method: 'DELETE' });
-      if (editId === id) reset();
-      setMessage('Employee deleted'); await load();
-    } catch (error) { setMessage(error.message); }
+      await axios.delete(API + '/' + id);
+      if (editId === id) resetForm();
+      setMessage('Employee deleted');
+      await loadEmployees();
+    } catch {
+      setMessage('Could not delete employee.');
+    }
   }
+
   return <main><h1>Employee Management System</h1>
-    <form onSubmit={save}>
-      <label>Employee name<input required value={name} onChange={e => setName(e.target.value)} /></label>
-      <label>Department<input  required value={detail} onChange={e => setDetail(e.target.value)} /></label>
+    <form onSubmit={handleSubmit}>
+      <label>First Name<input name="firstName" value={form.firstName} onChange={handleChange} required /></label>
+      <label>Last Name<input name="lastName" value={form.lastName} onChange={handleChange} required /></label>
+      <label>Email<input type="email" name="email" value={form.email} onChange={handleChange} required /></label>
       <button>{editId === null ? 'Add Employee' : 'Update Employee'}</button>
-      {editId !== null && <button type="button" className="secondary" onClick={reset}>Cancel</button>}
+      {editId !== null && <button type="button" className="secondary" onClick={resetForm}>Cancel</button>}
     </form>
     <p role="status">{message}</p>
-    <table><thead><tr><th>Employee name</th><th>Department</th><th>Actions</th></tr></thead>
-    <tbody>{items.map(item => <tr key={item.id}><td>{item.name}</td><td>{item.department}</td>
-      <td><button onClick={() => edit(item)}>Edit</button><button className="danger" onClick={() => remove(item.id)}>Delete</button></td>
-    </tr>)}</tbody></table>
+    <table>
+      <thead><tr><th>ID</th><th>First Name</th><th>Last Name</th><th>Email</th><th>Actions</th></tr></thead>
+      <tbody>{employees.map(employee => <tr key={employee.id}>
+        <td>{employee.id}</td><td>{employee.firstName}</td><td>{employee.lastName}</td><td>{employee.email}</td>
+        <td><button onClick={() => editEmployee(employee)}>Edit</button><button className="danger" onClick={() => deleteEmployee(employee.id)}>Delete</button></td>
+      </tr>)}</tbody>
+    </table>
   </main>;
 }
