@@ -1,5 +1,6 @@
 const form = document.getElementById('bookForm');
 const title = document.getElementById('title');
+const author = document.getElementById('author');
 const price = document.getElementById('price');
 const quantity = document.getElementById('quantity');
 const rows = document.getElementById('rows');
@@ -25,7 +26,7 @@ async function load() {
   rows.replaceChildren();
   books.forEach(book => {
     const row = rows.insertRow();
-    [book.title, book.price.toFixed(2), book.quantity].forEach(value => {
+    [book.id, book.title, book.author, book.price.toFixed(2), book.quantity].forEach(value => {
       row.insertCell().textContent = value;
     });
     const actions = row.insertCell();
@@ -34,6 +35,7 @@ async function load() {
     edit.onclick = () => {
       editId = book.id;
       title.value = book.title;
+      author.value = book.author;
       price.value = book.price;
       quantity.value = book.quantity;
       save.textContent = 'Update Book';
@@ -53,12 +55,12 @@ async function load() {
     actions.append(edit, del);
   });
   document.getElementById('total').textContent =
-    'Total: ₹' + books.reduce((sum, b) => sum + b.price * b.quantity, 0).toFixed(2);
+    'Total: ' + books.reduce((sum, b) => sum + b.price * b.quantity, 0).toFixed(2);
 }
 cancel.onclick = reset;
 form.onsubmit = async event => {
   event.preventDefault();
-  const book = { title: title.value, price: Number(price.value), quantity: Number(quantity.value) };
+  const book = { title: title.value, author: author.value, price: Number(price.value), quantity: Number(quantity.value) };
   try {
     await request(editId === null ? '/books' : '/books/' + editId, {
       method: editId === null ? 'POST' : 'PUT',
