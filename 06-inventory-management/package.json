@@ -4,17 +4,19 @@
   "private": true,
   "scripts": {
     "dev": "vite",
-    "server": "node server.cjs",
+    "server": "node myinventory.js",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "start": "vite --port 3000 --strictPort"
   },
   "dependencies": {
     "react": "19.2.9",
     "react-dom": "19.2.9",
-    "express": "5.3.0"
+    "express": "5.3.0",
+    "axios": "1.22.0",
+    "cors": "2.8.6"
   },
   "devDependencies": {
     "vite": "6.4.6"
-  },
-  "type": "module"
+  }
 }
