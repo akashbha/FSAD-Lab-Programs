@@ -1,24 +1,31 @@
-# 05. React Form Validation with RegEx
+# 05. React Registration Form Validation with Regular Expressions
 
 ## Aim
-Collect name, email and password; validate them using regular expressions.
+Build a controlled registration form using a React **class component**, as described in the RVCE lab manual (Program 5, pages 31–32). Capture name, email and password; validate input and display errors.
 
 ## Run
 ```bash
 npm install
-npm run dev
+npm start
 ```
-Open the URL printed by Vite (usually http://localhost:5173).
+Open http://localhost:3000. This repository uses a ready-made Vite setup with the manual's npm start command; there is no need to recreate the app using Create React App.
 
-## Expected output / verification
-Invalid input displays field errors. Try Ravi Kumar, ravi@example.com, and a sample password Abcdef12: success is shown. No password is persisted or sent.
+## Files and logic
+- `src/RegistrationForm.jsx`: class component extending Component. Its state contains name, email, password, errors and success.
+- `handleChange()`: uses the input's name to update the corresponding state property with this.setState().
+- `validate()`: checks the name, email and password against validation rules and returns an errors object.
+- `handleSubmit()`: prevents page refresh, calls validate(), updates state, and displays errors or success.
+- `render()`: controlled input values come from state; error messages are displayed alongside input fields.
+- `src/App.jsx`: imports and renders RegistrationForm.
 
-## Understand the code
-Controlled inputs use state. Regex .test() returns true or false. Name accepts basic Latin names, email checks basic structure, password requires at least eight non-space characters, uppercase, lowercase and a digit. noValidate lets our own regex validation display errors. This is an educational client-only form, not authentication.
+## Expected output
+Try invalid values to see error messages; then use Ravi Kumar, ravi@example.com and Abcdef12 to see a success message. We chose a minimum name length of three, a basic Latin-name pattern, a basic email pattern and an 8-character mixed-case/digit password rule because the supplied pages describe validation concepts but do not show the full RegistrationForm code. This client-only exercise does not save or send passwords.
 
 ## Viva
-**What is RegEx?** A pattern for matching strings.
+**What is a class component?** A JavaScript class extending React.Component with a render method.
 
-**What is controlled input?** Its value is driven by React state.
+**What is a controlled component?** An input whose value is controlled by React state.
 
-**Why validate server-side in real apps?** Client-side checks can be bypassed.
+**Why preventDefault()?** It stops the form's default page reload.
+
+**What is RegEx?** A pattern used to test whether a string follows a required format.
