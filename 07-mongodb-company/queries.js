@@ -1,30 +1,63 @@
-// Run: mongosh --file queries.js
-const company = db.getSiblingDB('fsad_lab_company');
-const employees = company.employees;
-const sample = [
-  { _id: 1, name: 'Ravi', dept: 'IT', age: 25, salary: 45000 },
-  { _id: 2, name: 'Anita', dept: 'HR', age: 30, salary: 55000 },
-  { _id: 3, name: 'Kiran', dept: 'IT', age: 35, salary: 75000 },
-  { _id: 4, name: 'Meera', dept: 'Sales', age: 28, salary: 40000 },
-  { _id: 5, name: 'Arjun', dept: 'Finance', age: 40, salary: 90000 }
-];
-// Idempotent seed: safe to rerun in the dedicated lab database.
-sample.forEach(employee => employees.replaceOne({ _id: employee._id }, employee, { upsert: true }));
-function show(label, query) {
-  print('\n' + label);
-  printjson(employees.find(query).sort({ _id: 1 }).toArray());
+// Program 7 — RVCE lab manual, pages 40–42.
+// Run with: mongosh --file queries.js
+db = db.getSiblingDB("fsad_lab_company_manual");
+
+// 1. Insert the manual's five employees (only on the first run).
+if (db.employees.countDocuments() === 0) {
+  db.employees.insertMany([
+    {
+      employee_id: 101, name: "Sonia Rao", department: "Engineering",
+      salary: 95000, hire_date: new Date("2023-01-15"),
+      performance_score: 4.5, status: "Active"
+    },
+    {
+      employee_id: 102, name: "Rajesh Kumar", department: "HR",
+      salary: 68000, hire_date: new Date("2024-03-22"),
+      performance_score: 4.1, status: "Active"
+    },
+    {
+      employee_id: 103, name: "Arjun Singh", department: "Engineering",
+      salary: 120000, hire_date: new Date("2022-06-01"),
+      performance_score: 4.8, status: "Active"
+    },
+    {
+      employee_id: 104, name: "Priya Mehta", department: "Sales",
+      salary: 85000, hire_date: new Date("2023-11-10"),
+      performance_score: 4.2, status: "Active"
+    },
+    {
+      employee_id: 105, name: "Vikram Reddy", department: "Sales",
+      salary: 85000, hire_date: new Date("2024-08-01"),
+      status: "On Leave"
+    }
+  ]);
 }
-// Comparison selectors
-show('$eq: IT employees', { dept: { $eq: 'IT' } });
-show('$ne: not IT', { dept: { $ne: 'IT' } });
-show('$gt: salary > 50000', { salary: { $gt: 50000 } });
-show('$gte: age >= 30', { age: { $gte: 30 } });
-show('$lt: age < 30', { age: { $lt: 30 } });
-show('$lte: salary <= 45000', { salary: { $lte: 45000 } });
-show('$in: IT or HR', { dept: { $in: ['IT', 'HR'] } });
-show('$nin: neither IT nor HR', { dept: { $nin: ['IT', 'HR'] } });
-// Logical selectors
-show('$and: IT and salary > 50000', { $and: [{ dept: 'IT' }, { salary: { $gt: 50000 } }] });
-show('$or: HR or age > 35', { $or: [{ dept: 'HR' }, { age: { $gt: 35 } }] });
-show('$not: salary not > 50000', { salary: { $not: { $gt: 50000 } } });
-show('$nor: neither IT nor salary > 50000', { $nor: [{ dept: 'IT' }, { salary: { $gt: 50000 } }] });
+
+// 2. Comparison selectors
+print("1. Salary greater than 90000 and at most 120000");
+printjson(db.employees.find({ salary: { $gt: 90000, $lte: 120000 } }).toArray());
+
+print("2. Employees in HR or Sales");
+printjson(db.employees.find({ department: { $in: ["HR", "Sales"] } }).toArray());
+
+print("3. Employees not on leave");
+printjson(db.employees.find({ status: { $ne: "On Leave" } }).toArray());
+
+// 3. Logical selectors
+print("4. Engineering employees with performance score >= 4.5 (implicit AND)");
+printjson(db.employees.find({
+  department: "Engineering", performance_score: { $gte: 4.5 }
+}).toArray());
+
+print("5. HR employees OR salary greater than 100000");
+printjson(db.employees.find({
+  $or: [{ department: "HR" }, { salary: { $gt: 100000 } }]
+}).toArray());
+
+// 4. Combining selectors
+print("6. Active Engineering or Sales employees hired before 2024");
+printjson(db.employees.find({
+  status: "Active",
+  department: { $in: ["Engineering", "Sales"] },
+  hire_date: { $lt: new Date("2024-01-01") }
+}).toArray());
