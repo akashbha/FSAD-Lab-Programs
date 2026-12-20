@@ -1,21 +1,18 @@
-import React, { Component } from 'react';
+import React from 'react';
+import Header from './components/Header.jsx';
+import Education from './components/Education.jsx';
+import Experience from './components/Experience.jsx';
 
-// Class component
-class Header extends Component {
-  render() {
-    return <header><h1>{this.props.name}</h1><p>{this.props.role}</p><p>student@example.com | Bengaluru</p></header>;
-  }
-}
-// Function component
-function Section({ title, children }) {
-  return <section><h2>{title}</h2>{children}</section>;
-}
 export default function App() {
+  const education = [
+    { id: 1, name: 'National Public School', place: 'Bengaluru', degree: '10th', grade: 'A+' },
+    { id: 2, name: 'Indian Institute of Science', place: 'Bengaluru', degree: 'Undergraduate', grade: '9.8' }
+  ];
   return <main className="resume">
-    <Header name="Alex Student" role="Full Stack Developer" />
-    <Section title="Objective"><p>To build reliable web applications and grow as a software developer.</p></Section>
-    <Section title="Education"><p>MCA — Master of Computer Applications</p><p>BCA — Bachelor of Computer Applications</p></Section>
-    <Section title="Skills"><ul><li>HTML, CSS, JavaScript</li><li>React, Node.js, Express</li><li>MongoDB, Git</li></ul></Section>
-    <Section title="Projects"><p><strong>Book Cart</strong> — CRUD application using Node.js.</p><p><strong>Student Portal</strong> — Registration application using React.</p></Section>
+    <h1>Resume Details</h1>
+    <Header name="Alex Student" address="Bengaluru" phone="1234567890" email="student@example.com" />
+    <Education education={education} />
+    <Experience role="Web Development Intern" description="Built sample web applications using React and Node.js." />
+    <section><h2>Skills</h2><p>HTML, CSS, JavaScript, React, Node.js</p></section>
   </main>;
 }
